@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig", //Auto Complete
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "target": "es2024", //ESM
+    "skipLibCheck": true,
+    "strict": true, //Cria uma série de regras
+    "outDir": "./dist"
+  },
+  "include": ["src"]
+}
