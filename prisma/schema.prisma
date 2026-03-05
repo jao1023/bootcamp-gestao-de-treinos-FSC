@@ -34,10 +34,10 @@ model WorkoutPlan {
   name        String
   userId      String
   user        User         @relation(fields: [userId], references: [id])
-  workoutDays WorkoutDay[]
+  workoutDays workoutDay[]
   isActive    Boolean      @default(true)
   createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  updatedAt   DateTime     @updatedAt 
 }
 
 enum weekDay {
@@ -50,7 +50,7 @@ enum weekDay {
   SUNDAY
 }
 
-model WorkoutDay {
+model workoutDay {
   id            String            @id @default(uuid())
   name          String
   workoutPlanId String
@@ -58,6 +58,7 @@ model WorkoutDay {
   isRest        Boolean           @default(false)
   weekDay       weekDay
   exercises     WorkoutExercise[]
+  estimatedDurationInSeconds Int
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
 }
@@ -67,7 +68,7 @@ model WorkoutExercise {
   name              String
   order             Int
   workoutDayId      String
-  workoutDay        WorkoutDay @relation(fields: [workoutDayId], references: [id])
+  workoutDay        workoutDay @relation(fields: [workoutDayId], references: [id])
   sets              Int
   reps              Int
   restTimeInSeconds Int
