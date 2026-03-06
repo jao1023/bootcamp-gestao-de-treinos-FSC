@@ -11,7 +11,7 @@ interface InputDto {
     weekDay: weekDay;
     isRest: boolean;
     estimatedDurationInSeconds: number;
-    exercise: Array<{
+    exercises: Array<{
       order: number;
       name: string;
       sets: number;
@@ -42,6 +42,7 @@ export class CreateWorkoutPlan {
       }
       const workoutPlan = await prisma.workoutPlan.create({
         data: {
+          id: crypto.randomUUID(),
           name: dto.name,
           userId: dto.userId,
           isActive: true,
@@ -52,7 +53,7 @@ export class CreateWorkoutPlan {
               isRest: workoutDay.isRest,
               estimatedDurationInSeconds: workoutDay.estimatedDurationInSeconds,
               exercises: {
-                create: workoutDay.exercise.map((exercise) => ({
+                create: workoutDay.exercises.map((exercise) => ({
                   name: exercise.name,
                   order: exercise.order,
                   sets: exercise.sets,
