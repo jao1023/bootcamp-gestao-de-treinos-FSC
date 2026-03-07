@@ -2,15 +2,17 @@ import { NotFoundError } from "../erros/index.js";
 import { weekDay } from "../generated/prisma/enums.js";
 import { prisma } from "../lib/db.js";
 
-//Data Transfer Object
+// Data Transfer Object - entrada
 interface InputDto {
   userId: string;
   name: string;
+  coverImageUrl?: string;
   workoutDays: Array<{
     name: string;
     weekDay: weekDay;
     isRest: boolean;
     estimatedDurationInSeconds: number;
+    coverImageUrl?: string;
     exercises: Array<{
       order: number;
       name: string;
@@ -20,11 +22,30 @@ interface InputDto {
     }>;
   }>;
 }
-//export interface OutPutDto{
-//  id: string
-//}
+
+// Data Transfer Object - saída do use case
+export interface CreateWorkoutPlanOutputDto {
+  id: string;
+  name: string;
+  coverImageUrl?: string;
+  workoutDays: Array<{
+    name: string;
+    weekDay: weekDay;
+    isRest: boolean;
+    estimatedDurationInSeconds: number;
+    coverImageUrl?: string;
+    exercises: Array<{
+      order: number;
+      name: string;
+      sets: number;
+      reps: number;
+      restTimeInSeconds: number;
+    }>;
+  }>;
+}
+
 export class CreateWorkoutPlan {
-  async execute(dto: InputDto) {
+  async execute(dto: InputDto): Promise<CreateWorkoutPlanOutputDto> {
     const existingWorkoutPlan = await prisma.workoutPlan.findFirst({
       where: {
         isActive: true,
@@ -44,6 +65,7 @@ export class CreateWorkoutPlan {
         data: {
           id: crypto.randomUUID(),
           name: dto.name,
+          coverImageUrl: dto.coverImageUrl ?? null,
           userId: dto.userId,
           isActive: true,
           workoutDays: {
@@ -52,6 +74,7 @@ export class CreateWorkoutPlan {
               weekDay: workoutDay.weekDay,
               isRest: workoutDay.isRest,
               estimatedDurationInSeconds: workoutDay.estimatedDurationInSeconds,
+              coverImageUrl: workoutDay.coverImageUrl ?? null,
               exercises: {
                 create: workoutDay.exercises.map((exercise) => ({
                   name: exercise.name,
@@ -79,7 +102,27 @@ export class CreateWorkoutPlan {
         throw new NotFoundError("Workout plan not found");
       }
 
-      return result;
+      const outputDto: CreateWorkoutPlanOutputDto = {
+        id: result.id,
+        name: result.name,
+        coverImageUrl: result.coverImageUrl ?? undefined,
+        workoutDays: result.workoutDays.map((day) => ({
+          name: day.name,
+          weekDay: day.weekDay,
+          isRest: day.isRest,
+          estimatedDurationInSeconds: day.estimatedDurationInSeconds,
+          coverImageUrl: day.coverImageUrl ?? undefined,
+          exercises: day.exercises.map((ex) => ({
+            order: ex.order,
+            name: ex.name,
+            sets: ex.sets,
+            reps: ex.reps,
+            restTimeInSeconds: ex.restTimeInSeconds,
+          })),
+        })),
+      };
+
+      return outputDto;
     });
   }
 }

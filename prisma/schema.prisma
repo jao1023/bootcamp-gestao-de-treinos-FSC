@@ -30,9 +30,10 @@ model User {
 }
 
 model WorkoutPlan {
-  id          String       @id @default(uuid())
-  name        String
-  userId      String
+  id             String       @id @default(uuid())
+  name           String
+  coverImageUrl  String?
+  userId         String
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   workoutDays workoutDay[]
   isActive    Boolean      @default(true)
@@ -59,6 +60,7 @@ model workoutDay {
   weekDay                    weekDay
   exercises                  WorkoutExercise[]
   estimatedDurationInSeconds Int
+  coverImageUrl String?
   createdAt                  DateTime          @default(now()) @db.Timestamptz()
   updatedAt                  DateTime          @updatedAt @db.Timestamptz()
   sessions                   WorkoutSession[]
